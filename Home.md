@@ -124,7 +124,9 @@ Add a filter input
 ```html
 <div class="row">
       <div class="col-sm-4">
-        <input type="text" class="form-control" placeholder="Name" autofocus [value]="name" [formControl]="nameControl">
+        <input type="text" class="form-control" 
+         placeholder="Name" autofocus [value]="name" 
+         [formControl]="nameControl">
       </div>
       <div class="col-sm-4">
 
