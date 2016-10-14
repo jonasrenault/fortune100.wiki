@@ -187,3 +187,68 @@ Update the component template
 *ngFor="let company of filteredCompanies"
 ```
 
+## Add a Chart Component
+
+```bash
+ng g component chart
+```
+
+Update the template
+
+```html
+<div #container class="container"></div>
+```
+
+Add imports to the Component
+
+```javascript
+import { Component, OnInit, ElementRef, ViewChild, AfterViewInit, OnChanges, Input } from '@angular/core';
+import { Company } from '../company';
+import { RadarChartService } from '../radar-chart.service';
+```
+
+Define properties
+
+```javascript
+  @Input() companies: Array<Company>;
+  @ViewChild('container') element: ElementRef;
+
+  private htmlElement: HTMLElement;
+
+  constructor(private chartService: RadarChartService) { }
+```
+
+Call the service methods
+
+```javascript
+  ngAfterViewInit() {
+    this.htmlElement = this.element.nativeElement;
+    this.chartService.setup(this.htmlElement);
+  }
+
+  /**
+  * Repopulate the graph when @Input changes
+  **/
+  ngOnChanges(): void {
+    this.chartService.populate(this.companies);
+  }
+```
+
+Update the Companies Component template
+
+```html
+<app-chart [companies]="selectedCompanies"></app-chart>
+```
+
+Create the selectedCompanies field
+
+```javascript
+private selectedCompanies: Array<Company>;
+
+...
+
+  public onSelect(company: Company) {
+    company.checked = !company.checked;
+    this.selectedCompanies = this.companies.filter((c: Company) => c.checked);
+  }
+```
