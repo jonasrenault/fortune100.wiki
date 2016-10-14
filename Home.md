@@ -60,7 +60,9 @@ Edit the template
 
 ```html
 <div class="list-group list-group-flush filter-companies">
-  <button type="button" class="list-group-item list-group-item-action" *ngFor="let company of companies" [ngClass]="{'active': company.checked}" (click)="onSelect(company)">
+  <button type="button" class="list-group-item list-group-item-action"
+   *ngFor="let company of companies" 
+   [ngClass]="{'active': company.checked}" (click)="onSelect(company)">
     {{company.name}}
   </button>
 </div>
@@ -97,3 +99,91 @@ Add an onSelect method
     company.checked = !company.checked;
   }
 ```
+
+Update the AppComponent template
+
+```html
+<app-companies></app-companies>
+```
+
+Update the app module
+
+```javascript
+import { CompanyService } from './company.service';
+...
+providers: [
+  RadarChartService,
+  CompanyService
+]
+```
+
+## Filter the list
+
+Add a filter input
+
+```html
+<div class="row">
+      <div class="col-sm-4">
+        <input type="text" class="form-control" placeholder="Name" autofocus [value]="name" [formControl]="nameControl">
+      </div>
+      <div class="col-sm-4">
+
+...
+
+  </div>
+</div>
+```
+
+Add the parameters to the CompaniesComponent
+
+```javascript
+import { FormControl } from '@angular/forms';
+
+...
+
+  private name = '';
+  private nameControl = new FormControl();
+
+```
+
+Listen for value changes in ngInit
+
+```javascript
+import 'rxjs/add/operator/debounceTime';
+
+...
+
+    this.nameControl.valueChanges.debounceTime(300).subscribe(newValue => {
+      this.name = newValue;
+      this.filter();
+    });
+```
+
+Add a filter method
+
+```javascript
+
+  private filteredCompanies: Array<Company>;
+
+...
+
+    this.companyService.getCompanies().then((data: Array<Company>) => {
+      this.companies = data;
+      this.filteredCompanies = data;
+    });
+
+...
+
+  private filter(): void {
+    this.filteredCompanies = this.name ? this.companies.filter((c: Company) => {
+      return c.name.toLowerCase().indexOf(this.name.toLowerCase()) !== -1;
+    }) : this.companies;
+  }
+```
+
+Update the component template
+
+```html
+*ngFor="let company of filteredCompanies"
+```
+
